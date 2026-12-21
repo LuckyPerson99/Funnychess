@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Funnychess - Wizard's Gambit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Authentic 2006 Windows XP (Luna Blue) / Web 2.0 GUI Styling */
+    body {
+      font-family: Tahoma, "Trebuchet MS", Verdana, Arial, sans-serif;
+      background: linear-gradient(180deg, #5a7edc 0%, #3b6ea5 45%, #245edc 100%);
+      background-attachment: fixed;
+      color: #000000;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-size: 12px;
+    }
+
+    .win-box {
+      background-color: #ece9d8;
+      border: 2px solid #0054e3;
+      border-top-left-radius: 7px;
+      border-top-right-radius: 7px;
+      border-bottom-left-radius: 3px;
+      border-bottom-right-radius: 3px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 #ffffff;
+      overflow: hidden;
+    }
+
+    .win-inset {
+      background-color: #ffffff;
+      border: 1px solid #7f9db9;
+      border-radius: 2px;
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .win-titlebar {
+      background: linear-gradient(180deg, #0997ff 0%, #0053ee 8%, #0050ee 40%, #06f 88%, #06f 93%, #005bff 95%, #003dd7 96%, #003dd7 100%);
+      color: #ffffff;
+      font-family: "Trebuchet MS", Tahoma, Arial, sans-serif;
+      font-weight: bold;
+      padding: 5px 8px;
+      font-size: 12px;
+      text-shadow: 1px 1px 1px #0f1089;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #003092;
+    }
+
+    .win-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f1efe2 48%, #e2dfd5 52%, #d6d2c2 100%);
+      color: #000000;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 11px;
+      font-weight: normal;
+      border: 1px solid #003c74;
+      border-radius: 3px;
+      padding: 4px 10px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 #ffffff;
+      transition: border-color 0.1s ease;
+    }
+    .win-btn:hover {
+      border-color: #e59700;
+      box-shadow: inset 0 0 0 1px #fdd889, 0 0 2px rgba(229, 151, 0, 0.4);
+    }
+    .win-btn:active {
+      background: linear-gradient(180deg, #d6d2c2 0%, #e2dfd5 50%, #f1efe2 100%);
+      box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.2);
+    }
+    .win-btn-primary {
+      background: linear-gradient(180deg, #4b8df8 0%, #2a6de0 48%, #1d5bc6 52%, #1348a8 100%);
+      color: #ffffff;
+      font-weight: bold;
+      border: 1px solid #002b73;
+      text-shadow: 0 1px 0 #002255;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    .win-btn-primary:hover {
+      border-color: #002255;
+      background: linear-gradient(180deg, #62a0ff 0%, #3a7df0 48%, #2665d4 52%, #1a52b8 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 0 3px #4b8df8;
+    }
+
+    .win-input {
+      background-color: #ffffff;
+      color: #000000;
+      border: 1px solid #7f9db9;
+      border-radius: 2px;
+      padding: 3px 6px;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 12px;
+      outline: none;
+    }
+    .win-input:focus {
+      border-color: #0054e3;
+      box-shadow: 0 0 2px #0054e3;
+    }
+
+    /* Classic 2006 Chessboard */
+    .board-frame {
+      background: linear-gradient(180deg, #d8e4f8 0%, #a5bee8 100%);
+      border: 1px solid #003c74;
+      border-radius: 4px;
+      padding: 5px;
+      box-shadow: inset 0 1px 0 #ffffff, 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    .win-box {
+      background-color: #d4d0c8;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      box-shadow: 1px 1px 0px #000000;
+    }
+
+    .win-inset {
+      background-color: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+    }
+
+    .win-titlebar {
+      background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+      color: #ffffff;
+      font-weight: bold;
+      padding: 3px 6px;
+      font-size: 12px;
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .win-btn {
+      background-color: #d4d0c8;
+      color: #000000;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 12px;
+      font-weight: bold;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+    .win-btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 5px 9px 3px 11px;
+    }
+    .win-btn-primary {
+      background-color: #000080;
+      color: #ffffff;
+      border-top: 2px solid #4a7ebb;
+      border-left: 2px solid #4a7ebb;
+      border-right: 2px solid #000033;
+      border-bottom: 2px solid #000033;
+    }
+
+    .win-input {
+      background-color: #ffffff;
+      color: #000000;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 3px 5px;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      font-size: 12px;
+      outline: none;
+    }
+
+    /* Classic 2005 Chessboard */
+    .board-frame {
+      background-color: #808080;
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 4px;
+    }
+    .sq {
+      aspect-ratio: 1 / 1;
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .sq-light { background-color: #eeeed2; }
+    .sq-dark { background-color: #769656; }
+    .sq-selected {
+      background-color: #ffff00 !important;
+      outline: 2px solid #000080;
+      z-index: 2;
+    }
+    .sq-check {
+      background-color: #ff4444 !important;
+      animation: redFlash 0.6s infinite alternate;
+    }
+
+    @keyframes redFlash {
+      0% { background-color: #ff4444; box-shadow: inset 0 0 8px #800000; }
+      100% { background-color: #ff0000; box-shadow: inset 0 0 18px #ffffff; }
+    }
+
+    .board-red-flash {
+      animation: boardFlash 0.35s ease-out;
+    }
+
+    @keyframes boardFlash {
+      0% { background-color: #ff0000 !important; box-shadow: 0 0 20px #ff0000; }
+      100% { background-color: #808080; box-shadow: none; }
+    }
+
+    /* Move indicator dots */
+    .hint-move::after {
+      content: '';
+      position: absolute;
+      width: 28%;
+      height: 28%;
+      border-radius: 9999px;
+      background: #000080;
+      pointer-events: none;
+    }
+    .hint-capture::after {
+      content: '';
+      position: absolute;
+      inset: 4%;
+      border: 3px solid #cc0000;
+      pointer-events: none;
+    }
+    .hint-friendly::after {
+      content: '';
+      position: absolute;
+      inset: 4%;
+      border: 3px dashed #ff8800;
+      pointer-events: none;
+    }
+    .hint-invert::after {
+      content: '';
+      position: absolute;
+      inset: 4%;
+      border: 3px solid #800080;
+      pointer-events: none;
+    }
+
+    .piece-img {
+      width: 84%;
+      height: 84%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .piece-inverted {
+      transform: rotate(180deg) !important;
+      filter: hue-rotate(180deg);
+    }
+    .piece-glyph {
+      font-size: clamp(1.6rem, 5.2vw, 2.8rem);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .glyph-w {
+      color: #ffffff;
+      text-shadow: 1px 1px 0px #000, -1px -1px 0px #000, 1px -1px 0px #000, -1px 1px 0px #000;
+    }
+    .glyph-b {
+      color: #000000;
+    }
+    .avatar-option.selected {
+      background-color: #000080;
+      color: #ffffff;
+      border: 2px inset #ffffff;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center p-2 sm:p-4">
+
+  <!-- ==================== ACCOUNT CREATION OVERLAY (2005 STYLE) ==================== -->
+  <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
+    <div class="win-box w-full max-w-md">
+      <div class="win-titlebar">
+        <span>Funnychess - Create Account</span>
+        <span>[?]</span>
+      </div>
+      <div class="p-4">
+        <div class="flex items-center gap-3 mb-3 pb-2 border-b border-gray-500">
+          <img src="https://i.postimg.cc/Mfnc6LcD/white-s-wizard.png" onerror="this.style.display='none'" alt="Wizard" class="w-10 h-10 object-contain border border-gray-600 bg-white p-0.5" />
+          <div>
+            <div class="font-bold text-base text-[#000080]">Funnychess Online</div>
+            <div class="text-xs text-gray-800">Enter your account details (SHA-256 encrypted password).</div>
+          </div>
+        </div>
+
+        <form id="accountForm" class="space-y-2.5">
+          <div>
+            <label class="block font-bold mb-0.5">Display Name:</label>
+            <input id="displayNameInput" type="text" required maxlength="24" placeholder="e.g. Grandmaster Kai" class="win-input w-full" />
+          </div>
+
+          <div>
+            <label class="block font-bold mb-0.5">Username (for challenges):</label>
+            <input id="usernameInput" type="text" required minlength="3" maxlength="20" placeholder="e.g. wizard_99" class="win-input w-full" />
+          </div>
+
+          <div>
+            <label class="block font-bold mb-0.5">Password (Salted SHA-256):</label>
+            <div class="flex gap-1">
+              <input id="passwordInput" type="password" required minlength="6" placeholder="Min. 6 characters" class="win-input flex-1" />
+              <button type="button" id="togglePwBtn" class="win-btn px-2">Show</button>
+            </div>
+            <div class="mt-1 flex items-center gap-2">
+              <div class="flex-1 h-2 bg-white border border-gray-600">
+                <div id="pwStrengthBar" class="h-full w-0 bg-red-600"></div>
+              </div>
+              <span id="pwStrengthText" class="text-[11px] font-bold">Too short</span>
+            </div>
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1">Profile Picture:</label>
+            <div id="avatarPicker" class="grid grid-cols-5 gap-1"></div>
+          </div>
+
+          <div class="pt-2 flex justify-end">
+            <button type="submit" class="win-btn win-btn-primary w-full py-1.5">
+              OK - Create Account &amp; Enter Game
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INCOMING CHALLENGE MODAL ==================== -->
+  <div id="challengeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
+    <div class="win-box w-full max-w-sm">
+      <div class="win-titlebar">
+        <span>Incoming Chess Request!</span>
+        <span>[!]</span>
+      </div>
+      <div class="p-4 text-center">
+        <p id="challengeText" class="font-bold mb-4 text-sm"></p>
+        <div class="flex justify-center gap-2">
+          <button id="acceptChallengeBtn" class="win-btn win-btn-primary px-4">Accept</button>
+          <button id="declineChallengeBtn" class="win-btn px-4">Decline</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== GAME OVER / MESSAGE MODAL ==================== -->
+  <div id="messageModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3">
+    <div class="win-box w-full max-w-sm">
+      <div class="win-titlebar">
+        <span>System Message</span>
+        <span>[X]</span>
+      </div>
+      <div class="p-4 text-center">
+        <div id="msgIcon" class="text-4xl mb-2">👑</div>
+        <h2 id="msgTitle" class="text-base font-bold text-[#000080] mb-1">Game Over</h2>
+        <p id="msgBody" class="text-xs mb-4"></p>
+        <button id="msgCloseBtn" class="win-btn win-btn-primary px-6">OK / Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN GAME UI (2005 CLASSIC LAYOUT) ==================== -->
+  <div class="w-full max-w-6xl mx-auto win-box">
+    <div class="win-titlebar">
+      <span>Funnychess - [Wizard's Gambit Online]</span>
+      <span id="onlineStatusBadge" class="text-[11px] font-normal">Connecting...</span>
+    </div>
+
+    <div class="p-3 flex flex-col lg:flex-row gap-4 items-start justify-center">
+
+      <!-- Left: Board Column -->
+      <div class="w-full lg:w-auto flex flex-col items-center">
+        <!-- Top Bar (Opponent) -->
+        <div class="w-full max-w-[520px] flex items-center justify-between mb-1.5 win-box px-2 py-1">
+          <div class="flex items-center gap-2">
+            <img src="https://i.postimg.cc/ctvKxzKc/black-s-wizard.png" onerror="this.style.display='none'" class="w-7 h-7 object-contain bg-white border border-gray-600" alt="Black" />
+            <div>
+              <div id="opponentName" class="text-xs font-bold leading-tight">Black Player (Local / Online)</div>
+              <div id="turnBadgeBlack" class="text-[11px] text-gray-700">Waiting...</div>
+            </div>
+          </div>
+          <div id="capturedByBlack" class="flex items-center gap-0.5 text-sm min-h-[20px]"></div>
+        </div>
+
+        <!-- Chessboard Container -->
+        <div class="board-frame w-full max-w-[520px]">
+          <div id="board" class="grid grid-cols-8 w-full border border-black">
+            <!-- 64 squares rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Bottom Bar (Current Player Profile) -->
+        <div class="w-full max-w-[520px] flex items-center justify-between mt-1.5 win-box px-2 py-1">
+          <div class="flex items-center gap-2">
+            <div id="playerAvatarBadge" class="w-8 h-8 bg-white border border-gray-600 flex items-center justify-center overflow-hidden text-lg">
+              🧙
+            </div>
+            <div>
+              <div id="playerDisplayName" class="text-xs font-bold leading-tight">Guest</div>
+              <div id="turnBadgeWhite" class="text-[11px] text-[#000080] font-bold">Your Turn (White)</div>
+            </div>
+          </div>
+          <div id="capturedByWhite" class="flex items-center gap-0.5 text-sm min-h-[20px]"></div>
+        </div>
+      </div>
+
+      <!-- Right: Sidebar Controls, Multiplayer & Wizard Rules -->
+      <div class="w-full lg:w-80 flex flex-col gap-3">
+
+        <!-- Online Multiplayer Panel -->
+        <div class="win-box">
+          <div class="win-titlebar"><span>Play With Other Users (Online)</span></div>
+          <div class="p-2.5 space-y-2">
+            <div class="text-[11px]">
+              Your Username: <strong id="profileUsername" class="text-[#000080]">@guest</strong>
+            </div>
+            <div class="flex gap-1">
+              <input id="challengeInput" type="text" placeholder="Type username..." class="win-input flex-1" />
+              <button id="sendChallengeBtn" class="win-btn win-btn-primary">Send Request</button>
+            </div>
+            <button id="findOnlineBtn" class="win-btn w-full">
+              🔍 Play Online (Find Opponent)
+            </button>
+            <div id="matchStatus" class="text-[11px] win-inset p-1.5 text-gray-800">
+              Mode: Local 2-Player / Waiting for online match.
+            </div>
+            <div class="text-[11px] font-bold">Online Players:</div>
+            <div id="onlineUsersList" class="win-inset h-20 overflow-y-auto p-1 text-[11px] space-y-1">
+              <div class="text-gray-500">Sign in to see online players...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Account Security Card -->
+        <div class="win-box">
+          <div class="win-titlebar"><span>Encrypted Account</span></div>
+          <div class="p-2">
+            <div class="text-[10px] font-mono win-inset p-1.5 break-all">
+              <b>SHA-256 Hash:</b><br/>
+              <span id="profileHash" class="text-[#000080]">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Wizard Abilities Legend -->
+        <div class="win-box">
+          <div class="win-titlebar"><span>Wizard Rules (2 Wizards / Side)</span></div>
+          <div class="p-2 text-[11px] space-y-1">
+            <p><b>Position:</b> 2 Wizards start on top of your first rook's pawns (<b>a3 &amp; h3</b> for White, <b>a6 &amp; h6</b> for Black).</p>
+            <p><b>Self-Checkmate:</b> Put your own king in checkmate and your <b>opponent loses!</b></p>
+            <p><b>Friendly Fire:</b> <b>ALL pieces</b> can capture your own pieces (with red flash!).</p>
+            <p><b>Inverted Attacks:</b> Wizards invert enemy pieces upside-down on knight-leaps.</p>
+          </div>
+        </div>
+
+        <!-- Game Controls -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="invertModeBtn" class="win-btn col-span-2">
+            Wizard Invert Strike: <span id="invertModeState">AUTO</span>
+          </button>
+          <button id="resetBtn" class="win-btn">Reset Board</button>
+          <button id="flipBtn" class="win-btn">Flip View</button>
+        </div>
+
+        <!-- Move Log -->
+        <div class="win-box">
+          <div class="win-titlebar"><span>Battle Log</span></div>
+          <div id="moveLog" class="win-inset h-28 overflow-y-auto p-1.5 text-[11px] font-mono space-y-0.5">
+            <div class="text-gray-600">Match ready. White to move.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Multiplayer & Chess Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection, addDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. ASSETS, STATE & FIREBASE SETUP
+    // =========================================================================
+    const PIECE_IMAGES = {
+      w: {
+        K: 'https://i.postimg.cc/hXQ9bp0T/Chess-klt60.png',
+        Q: 'https://i.postimg.cc/ZB4pmZzL/Chess-qlt60.png',
+        R: 'https://i.postimg.cc/BL4H3sfm/Chess-rlt60.png',
+        B: 'https://i.postimg.cc/t1hW8JwD/Chess-blt60.png',
+        N: 'https://i.postimg.cc/kVxKLGzj/Chess-nlt60.png',
+        P: 'https://i.postimg.cc/gwv81jQS/Chess-plt60.png',
+        W: 'https://i.postimg.cc/Mfnc6LcD/white-s-wizard.png'
+      },
+      b: {
+        K: 'https://i.postimg.cc/d78rg3pB/Chess-kdt60.png',
+        Q: 'https://i.postimg.cc/hJ9TNv63/Chess-qdt60.png',
+        R: 'https://i.postimg.cc/jwtPTKYZ/Chess-rdt60.png',
+        B: 'https://i.postimg.cc/nsvBNrgY/Chess-bdt60.png',
+        N: 'https://i.postimg.cc/HJQXFnRz/Chess-ndt60.png',
+        P: 'https://i.postimg.cc/1gpwbX27/Chess-pdt60.png',
+        W: 'https://i.postimg.cc/ctvKxzKc/black-s-wizard.png'
+      }
+    };
+
+    const GLYPHS = {
+      w: { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', W: '🧙' },
+      b: { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟', W: '🧙' }
+    };
+
+    const AVATARS = ['🧙', '👑', '⚔️', '🛡️', '♟️', '🐉', '🔥', '💀', '🤖', '😎'];
+
+    let selectedAvatar = AVATARS[0];
+    let currentUser = null;
+    let firebaseUser = null;
+    let db = null;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'funnychess-default';
+
+    let isOnlineGame = false;
+    let activeGameId = null;
+    let myColor = 'w';
+    let pendingChallenge = null;
+    let unsubGame = null;
+
+    // Initialize Firebase if config is available
+    try {
+      const firebaseConfig = typeof __firebase_config !== 'undefined'
+        ? JSON.parse(__firebase_config)
+        : null;
+      if (firebaseConfig) {
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        db = getFirestore(app);
+        const badge = document.getElementById('onlineStatusBadge');
+        (async () => {
+          try {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+              const cred = await signInWithCustomToken(auth, __initial_auth_token);
+              firebaseUser = cred.user;
+            } else {
+              const cred = await signInAnonymously(auth);
+              firebaseUser = cred.user;
+            }
+            if (badge) badge.textContent = '● Online Ready';
+          } catch (e) {
+            if (badge) badge.textContent = 'Local Mode';
+          }
+        })();
+      } else {
+        document.getElementById('onlineStatusBadge').textContent = 'Local Mode';
+      }
+    } catch (err) {
+      document.getElementById('onlineStatusBadge').textContent = 'Local Mode';
+    }
+
+    // =========================================================================
+    // 2. ACCOUNT CREATION, AVATAR PICKER & SHA-256 PASSWORD HASHING
+    // =========================================================================
+    function renderAvatarPicker() {
+      const picker = document.getElementById('avatarPicker');
+      if (!picker) return;
+      picker.innerHTML = '';
+      AVATARS.forEach((av) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `avatar-option win-btn text-lg py-1 ${av === selectedAvatar ? 'selected' : ''}`;
+        btn.textContent = av;
+        btn.addEventListener('click', () => {
+          selectedAvatar = av;
+          renderAvatarPicker();
+        });
+        picker.appendChild(btn);
+      });
+    }
+
+    async function hashPassword(password, salt) {
+      const enc = new TextEncoder();
+      const data = enc.encode(salt + ':' + password);
+      const buf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    function showGameOver(icon, title, body) {
+      gameOver = true;
+      document.getElementById('msgIcon').textContent = icon;
+      document.getElementById('msgTitle').textContent = title;
+      document.getElementById('msgBody').textContent = body;
+      document.getElementById('messageModal').classList.remove('hidden');
+    }
+
+    document.getElementById('togglePwBtn').addEventListener('click', () => {
+      const pw = document.getElementById('passwordInput');
+      const btn = document.getElementById('togglePwBtn');
+      if (pw.type === 'password') {
+        pw.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        pw.type = 'password';
+        btn.textContent = 'Show';
+      }
+    });
+
+    document.getElementById('passwordInput').addEventListener('input', (e) => {
+      const val = e.target.value;
+      const bar = document.getElementById('pwStrengthBar');
+      const txt = document.getElementById('pwStrengthText');
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+      const widths = ['0%', '25%', '50%', '75%', '100%'];
+      const colors = ['bg-red-600', 'bg-red-600', 'bg-yellow-500', 'bg-blue-600', 'bg-green-600'];
+      const labels = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'];
+      bar.style.width = widths[score];
+      bar.className = `h-full ${colors[score]}`;
+      txt.textContent = labels[score];
+    });
+
+    document.getElementById('accountForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const displayName = document.getElementById('displayNameInput').value.trim();
+      const username = document.getElementById('usernameInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const password = document.getElementById('passwordInput').value;
+      if (!displayName || username.length < 3 || password.length < 6) return;
+
+      const salt = crypto.getRandomValues(new Uint8Array(8)).reduce((a, b) => a + b.toString(16).padStart(2, '0'), '');
+      const hash = await hashPassword(password, salt);
+
+      currentUser = { displayName, username, avatar: selectedAvatar, hash };
+      document.getElementById('playerDisplayName').textContent = displayName;
+      document.getElementById('playerAvatarBadge').textContent = selectedAvatar;
+      document.getElementById('profileUsername').textContent = '@' + username;
+      document.getElementById('profileHash').textContent = hash;
+      document.getElementById('authModal').classList.add('hidden');
+
+      if (db && firebaseUser) {
+        await registerOnlinePresence();
+        listenForOnlinePlayers();
+        listenForChallenges();
+      }
+      addLog(`Welcome, ${displayName} (@${username})!`);
+    });
+
+    // =========================================================================
+    // 3. ONLINE MULTIPLAYER (Direct Challenge + Auto Matchmaking Queue)
+    // =========================================================================
+    let isSearchingMatch = false;
+    let unsubPlayers = null;
+    let unsubChallenges = null;
+
+    async function registerOnlinePresence() {
+      if (!db || !firebaseUser || !currentUser) return;
+      const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'players', currentUser.username);
+      await setDoc(userRef, {
+        uid: firebaseUser.uid,
+        username: currentUser.username,
+        displayName: currentUser.displayName,
+        lookingForGame: isSearchingMatch,
+        lastSeen: Date.now()
+      });
+    }
+
+    function listenForOnlinePlayers() {
+      if (!db || !firebaseUser) return;
+      if (unsubPlayers) unsubPlayers();
+      const playersCol = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+      unsubPlayers = onSnapshot(playersCol, async (snap) => {
+        const listEl = document.getElementById('onlineUsersList');
+        listEl.innerHTML = '';
+        let count = 0;
+        let matchCandidate = null;
+
+        snap.forEach((docSnap) => {
+          const p = docSnap.data();
+          if (currentUser && p.username === currentUser.username) return;
+          count++;
+
+          if (isSearchingMatch && !isOnlineGame && p.lookingForGame && !matchCandidate) {
+            matchCandidate = p;
+          }
+
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between border-b border-gray-300 pb-0.5';
+          row.innerHTML = `<span><b>@${p.username}</b> ${p.lookingForGame ? '<span style="color:green;font-weight:bold;">[Searching]</span>' : ''}</span>`;
+          const btn = document.createElement('button');
+          btn.className = 'win-btn text-[10px] py-0 px-1.5';
+          btn.textContent = 'Challenge';
+          btn.onclick = () => sendChallenge(p.username);
+          row.appendChild(btn);
+          listEl.appendChild(row);
+        });
+
+        if (count === 0) {
+          listEl.innerHTML = '<div class="text-gray-600">No other players online yet.</div>';
+        }
+
+        // Auto-pair when both players are actively searching via Play Online
+        // Lower alphabetical username acts as host to prevent duplicate games
+        if (matchCandidate && isSearchingMatch && !isOnlineGame && currentUser.username < matchCandidate.username) {
+          isSearchingMatch = false;
+          document.getElementById('findOnlineBtn').textContent = '🔍 Play Online (Find Opponent)';
+          const gameRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'games'), {
+            white: currentUser.username,
+            black: matchCandidate.username,
+            boardJson: JSON.stringify(createInitialBoard()),
+            turn: 'w',
+            updatedAt: Date.now()
+          });
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'challenges'), {
+            from: currentUser.username,
+            to: matchCandidate.username,
+            status: 'accepted',
+            gameId: gameRef.id,
+            isAutoMatch: true,
+            createdAt: Date.now()
+          });
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'players', currentUser.username), {
+            uid: firebaseUser.uid,
+            username: currentUser.username,
+            displayName: currentUser.displayName,
+            lookingForGame: false,
+            lastSeen: Date.now()
+          });
+          joinOnlineGame(gameRef.id, 'w', matchCandidate.username);
+        }
+      }, () => {});
+    }
+
+    async function sendChallenge(targetUsername) {
+      if (!db || !firebaseUser || !currentUser) {
+        document.getElementById('matchStatus').textContent = 'Offline/Local mode: cannot send online request.';
+        return;
+      }
+      const cleanTarget = targetUsername.replace(/^@/, '').trim().toLowerCase();
+      if (!cleanTarget || cleanTarget === currentUser.username) {
+        document.getElementById('matchStatus').textContent = 'Enter a different valid username.';
+        return;
+      }
+      const challengesCol = collection(db, 'artifacts', appId, 'public', 'data', 'challenges');
+      await addDoc(challengesCol, {
+        from: currentUser.username,
+        to: cleanTarget,
+        status: 'pending',
+        createdAt: Date.now()
+      });
+      document.getElementById('matchStatus').textContent = `Request sent to @${cleanTarget}! Waiting...`;
+      addLog(`Sent chess request to @${cleanTarget}.`);
+    }
+
+    document.getElementById('sendChallengeBtn').addEventListener('click', () => {
+      const val = document.getElementById('challengeInput').value;
+      sendChallenge(val);
+    });
+
+    document.getElementById('findOnlineBtn').addEventListener('click', async () => {
+      if (!db || !firebaseUser || !currentUser) {
+        document.getElementById('matchStatus').textContent = 'Offline/Local mode: matchmaking unavailable.';
+        return;
+      }
+      isSearchingMatch = !isSearchingMatch;
+      const btn = document.getElementById('findOnlineBtn');
+      const myRef = doc(db, 'artifacts', appId, 'public', 'data', 'players', currentUser.username);
+      await setDoc(myRef, {
+        uid: firebaseUser.uid,
+        username: currentUser.username,
+        displayName: currentUser.displayName,
+        lookingForGame: isSearchingMatch,
+        lastSeen: Date.now()
+      });
+      if (isSearchingMatch) {
+        btn.textContent = '✖ Cancel Search';
+        document.getElementById('matchStatus').textContent = 'Searching for another player pressing Play Online...';
+        addLog('Joined online matchmaking queue...');
+      } else {
+        btn.textContent = '🔍 Play Online (Find Opponent)';
+        document.getElementById('matchStatus').textContent = 'Search cancelled.';
+        addLog('Left matchmaking queue.');
+      }
+    });
+
+    function listenForChallenges() {
+      if (!db || !firebaseUser || !currentUser) return;
+      if (unsubChallenges) unsubChallenges();
+      const challengesCol = collection(db, 'artifacts', appId, 'public', 'data', 'challenges');
+      unsubChallenges = onSnapshot(challengesCol, async (snap) => {
+        snap.forEach(async (docSnap) => {
+          const ch = docSnap.data();
+          if (ch.to === currentUser.username && ch.status === 'pending') {
+            pendingChallenge = { id: docSnap.id, ...ch };
+            document.getElementById('challengeText').textContent = `@${ch.from} sent you a Wizard Chess request! Accept?`;
+            document.getElementById('challengeModal').classList.remove('hidden');
+          } else if (ch.to === currentUser.username && ch.status === 'accepted' && ch.isAutoMatch && ch.gameId && activeGameId !== ch.gameId) {
+            isSearchingMatch = false;
+            document.getElementById('findOnlineBtn').textContent = '🔍 Play Online (Find Opponent)';
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'players', currentUser.username), {
+              uid: firebaseUser.uid,
+              username: currentUser.username,
+              displayName: currentUser.displayName,
+              lookingForGame: false,
+              lastSeen: Date.now()
+            });
+            joinOnlineGame(ch.gameId, 'b', ch.from);
+          } else if (ch.from === currentUser.username && ch.status === 'accepted' && !ch.isAutoMatch && ch.gameId && activeGameId !== ch.gameId) {
+            joinOnlineGame(ch.gameId, 'w', ch.to);
+          }
+        });
+      }, () => {});
+    }
+
+    document.getElementById('acceptChallengeBtn').addEventListener('click', async () => {
+      if (!pendingChallenge || !db) return;
+      const gameRef = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'games'), {
+        white: pendingChallenge.from,
+        black: currentUser.username,
+        boardJson: JSON.stringify(createInitialBoard()),
+        turn: 'w',
+        updatedAt: Date.now()
+      });
+      await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'challenges', pendingChallenge.id), {
+        status: 'accepted',
+        gameId: gameRef.id
+      });
+      document.getElementById('challengeModal').classList.add('hidden');
+      joinOnlineGame(gameRef.id, 'b', pendingChallenge.from);
+    });
+
+    document.getElementById('declineChallengeBtn').addEventListener('click', async () => {
+      if (pendingChallenge && db) {
+        await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'challenges', pendingChallenge.id));
+      }
+      pendingChallenge = null;
+      document.getElementById('challengeModal').classList.add('hidden');
+    });
+
+    function joinOnlineGame(gameId, color, opponentUsername) {
+      activeGameId = gameId;
+      myColor = color;
+      isOnlineGame = true;
+      flipped = (color === 'b');
+      document.getElementById('opponentName').textContent = `Opponent: @${opponentUsername} (${color === 'w' ? 'Black' : 'White'})`;
+      document.getElementById('matchStatus').textContent = `Online Match vs @${opponentUsername} (You are ${color === 'w' ? 'White' : 'Black'})`;
+      addLog(`Started online match vs @${opponentUsername}!`);
+
+      if (unsubGame) unsubGame();
+      unsubGame = onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'games', gameId), (docSnap) => {
+        if (!docSnap.exists()) return;
+        const data = docSnap.data();
+        board = JSON.parse(data.boardJson);
+        turn = data.turn;
+        selected = null;
+        legalMoves = [];
+        updateTurnUI();
+        renderBoard();
+      }, () => {});
+    }
+
+    // =========================================================================
+    // 4. CHESS + 2 WIZARDS ENGINE (Wizards on top of first rook pawns: a3/h3 & a6/h6)
+    // =========================================================================
+    let board = [];
+    let turn = 'w';
+    let selected = null;
+    let legalMoves = [];
+    let flipped = false;
+    let gameOver = false;
+    let invertStrikeMode = true;
+    let captured = { w: [], b: [] };
+
+    function createInitialBoard() {
+      const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+      const backRank = ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R'];
+
+      for (let c = 0; c < 8; c++) {
+        b[0][c] = { type: backRank[c], color: 'b', inverted: false };
+        b[1][c] = { type: 'P', color: 'b', inverted: false };
+        b[6][c] = { type: 'P', color: 'w', inverted: false };
+        b[7][c] = { type: backRank[c], color: 'w', inverted: false };
+      }
+
+      // 2 WIZARDS per side positioned directly ON TOP OF the first rook's pawns!
+      b[2][0] = { type: 'W', color: 'b', inverted: false }; // a6 (above Black's a7 rook pawn)
+      b[2][7] = { type: 'W', color: 'b', inverted: false }; // h6 (above Black's h7 rook pawn)
+      b[5][0] = { type: 'W', color: 'w', inverted: false }; // a3 (above White's a2 rook pawn)
+      b[5][7] = { type: 'W', color: 'w', inverted: false }; // h3 (above White's h2 rook pawn)
+      return b;
+    }
+
+    function initBoard() {
+      board = createInitialBoard();
+      turn = 'w';
+      selected = null;
+      legalMoves = [];
+      gameOver = false;
+      captured = { w: [], b: [] };
+      document.getElementById('moveLog').innerHTML = '<div class="text-gray-600">Match started. 2 Wizards per side ready!</div>';
+      updateTurnUI();
+      renderBoard();
+    }
+
+    function inBounds(r, c) {
+      return r >= 0 && r < 8 && c >= 0 && c < 8;
+    }
+
+    function getMovesForPiece(r, c, b = board) {
+      const p = b[r][c];
+      if (!p) return [];
+      const moves = [];
+      const dir = p.color === 'w' ? -1 : 1;
+      const moveDir = p.inverted ? -dir : dir;
+
+      const add = (nr, nc, kind) => {
+        if (!inBounds(nr, nc)) return;
+        const target = b[nr][nc];
+        if (!target) {
+          moves.push({ r: nr, c: nc, kind: kind || 'move' });
+        } else if (target.color !== p.color) {
+          moves.push({ r: nr, c: nc, kind: kind || 'capture' });
+        } else {
+          // Friendly fire enabled for ALL pieces!
+          moves.push({ r: nr, c: nc, kind: 'friendly' });
+        }
+      };
+
+      const slide = (dirs) => {
+        for (const [dr, dc] of dirs) {
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc)) {
+            const target = b[nr][nc];
+            if (!target) {
+              moves.push({ r: nr, c: nc, kind: 'move' });
+            } else {
+              if (target.color !== p.color) {
+                moves.push({ r: nr, c: nc, kind: 'capture' });
+              } else {
+                // Friendly fire enabled for ALL pieces!
+                moves.push({ r: nr, c: nc, kind: 'friendly' });
+              }
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        }
+      };
+
+      if (p.type === 'P') {
+        if (inBounds(r + moveDir, c) && !b[r + moveDir][c]) {
+          add(r + moveDir, c, 'move');
+          const startRow = p.color === 'w' ? 6 : 1;
+          if (!p.inverted && r === startRow && !b[r + 2 * moveDir][c]) {
+            add(r + 2 * moveDir, c, 'move');
+          }
+        }
+        for (const dc of [-1, 1]) {
+          if (inBounds(r + moveDir, c + dc) && b[r + moveDir][c + dc]) {
+            const t = b[r + moveDir][c + dc];
+            add(r + moveDir, c + dc, t.color === p.color ? 'friendly' : 'capture');
+          }
+        }
+      } else if (p.type === 'R') {
+        slide([[1,0],[-1,0],[0,1],[0,-1]]);
+      } else if (p.type === 'B') {
+        slide([[1,1],[1,-1],[-1,1],[-1,-1]]);
+      } else if (p.type === 'Q') {
+        slide([[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]);
+      } else if (p.type === 'N') {
+        for (const [dr, dc] of [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]]) {
+          add(r + dr, c + dc);
+        }
+      } else if (p.type === 'K') {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (dr || dc) add(r + dr, c + dc);
+          }
+        }
+      } else if (p.type === 'W') {
+        slide([[1,1],[1,-1],[-1,1],[-1,-1]]);
+        for (const [dr, dc] of [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]]) {
+          if (!inBounds(r + dr, c + dc)) continue;
+          const target = b[r + dr][c + dc];
+          if (!target) {
+            moves.push({ r: r + dr, c: c + dc, kind: 'move' });
+          } else if (target.color !== p.color) {
+            moves.push({ r: r + dr, c: c + dc, kind: invertStrikeMode ? 'invert' : 'capture' });
+          } else {
+            moves.push({ r: r + dr, c: c + dc, kind: 'friendly' });
+          }
+        }
+      }
+
+      return moves;
+    }
+
+    function findKing(color, b = board) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (b[r][c] && b[r][c].type === 'K' && b[r][c].color === color) return { r, c };
+        }
+      }
+      return null;
+    }
+
+    function isKingInCheck(color, b = board) {
+      const k = findKing(color, b);
+      if (!k) return true;
+      const enemy = color === 'w' ? 'b' : 'w';
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = b[r][c];
+          if (p && p.color === enemy) {
+            const ms = getMovesForPiece(r, c, b);
+            if (ms.some(m => m.r === k.r && m.c === k.c)) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function toAlg(r, c) {
+      return 'abcdefgh'[c] + (8 - r);
+    }
+
+    function addLog(text) {
+      const log = document.getElementById('moveLog');
+      const div = document.createElement('div');
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function triggerRedFlash() {
+      const frame = document.querySelector('.board-frame');
+      if (!frame) return;
+      frame.classList.remove('board-red-flash');
+      void frame.offsetWidth; // trigger reflow
+      frame.classList.add('board-red-flash');
+    }
+
+    async function executeMove(fr, fc, move) {
+      const p = board[fr][fc];
+      const target = board[move.r][move.c];
+      const actorName = p.color === 'w' ? 'White' : 'Black';
+
+      if (move.kind === 'invert' && target) {
+        target.inverted = !target.inverted;
+        triggerRedFlash();
+        addLog(`${actorName} W cast INVERT at ${toAlg(move.r, move.c)}`);
+      } else {
+        if (target) {
+          captured[p.color].push(target);
+          triggerRedFlash();
+          if (target.type === 'K') {
+            board[move.r][move.c] = p;
+            board[fr][fc] = null;
+            renderBoard();
+            if (target.color === p.color) {
+              showGameOver('🧙', 'SELF-CHECKMATE!', `${actorName} destroyed their own King! Opponent LOSES — ${actorName} WINS!`);
+              addLog(`${actorName} SELF-CHECKMATE! Opponent loses!`);
+              return;
+            } else {
+              showGameOver('👑', `${actorName} Wins!`, `${actorName} captured the opposing King!`);
+              addLog(`${actorName} captured the King!`);
+              return;
+            }
+          }
+          if (target.color === p.color) {
+            addLog(`${actorName} ${p.type} FRIENDLY FIRE at ${toAlg(move.r, move.c)}`);
+          } else {
+            addLog(`${actorName} ${p.type} ${toAlg(fr, fc)}x${toAlg(move.r, move.c)}`);
+          }
+        } else {
+          addLog(`${actorName} ${p.type} ${toAlg(fr, fc)}-${toAlg(move.r, move.c)}`);
+        }
+
+        board[move.r][move.c] = p;
+        board[fr][fc] = null;
+      }
+
+      if (isKingInCheck(p.color)) {
+        triggerRedFlash();
+        addLog(`WARNING: ${actorName} is in SELF-CHECK!`);
+      }
+
+      turn = turn === 'w' ? 'b' : 'w';
+      selected = null;
+      legalMoves = [];
+      updateTurnUI();
+      renderBoard();
+
+      if (isOnlineGame && activeGameId && db) {
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'games', activeGameId), {
+          boardJson: JSON.stringify(board),
+          turn,
+          updatedAt: Date.now()
+        });
+      }
+    }
+
+    function updateTurnUI() {
+      const wBadge = document.getElementById('turnBadgeWhite');
+      const bBadge = document.getElementById('turnBadgeBlack');
+      if (turn === 'w') {
+        wBadge.textContent = 'Your Turn (White)';
+        wBadge.className = 'text-[11px] text-[#000080] font-bold';
+        bBadge.textContent = 'Waiting...';
+        bBadge.className = 'text-[11px] text-gray-600';
+      } else {
+        bBadge.textContent = 'Black to Move';
+        bBadge.className = 'text-[11px] text-[#000080] font-bold';
+        wBadge.textContent = 'Waiting...';
+        wBadge.className = 'text-[11px] text-gray-600';
+      }
+
+      const renderCap = (elId, list) => {
+        document.getElementById(elId).innerHTML = list.map(pc => {
+          const src = PIECE_IMAGES[pc.color][pc.type];
+          return `<img src="${src}" alt="${pc.type}" class="w-4 h-4 object-contain inline-block" onerror="this.outerHTML='${GLYPHS[pc.color][pc.type]}'" />`;
+        }).join('');
+      };
+      renderCap('capturedByWhite', captured.w);
+      renderCap('capturedByBlack', captured.b);
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+
+      const wKingCheck = isKingInCheck('w') ? findKing('w') : null;
+      const bKingCheck = isKingInCheck('b') ? findKing('b') : null;
+
+      for (let i = 0; i < 8; i++) {
+        for (let j = 0; j < 8; j++) {
+          const r = flipped ? 7 - i : i;
+          const c = flipped ? 7 - j : j;
+          const isLight = (r + c) % 2 === 0;
+          const sq = document.createElement('div');
+          sq.className = `sq ${isLight ? 'sq-light' : 'sq-dark'}`;
+
+          if (selected && selected.r === r && selected.c === c) sq.classList.add('sq-selected');
+          if ((wKingCheck && wKingCheck.r === r && wKingCheck.c === c) ||
+              (bKingCheck && bKingCheck.r === r && bKingCheck.c === c)) {
+            sq.classList.add('sq-check');
+          }
+
+          const move = legalMoves.find(m => m.r === r && m.c === c);
+          if (move) {
+            if (move.kind === 'move') sq.classList.add('hint-move');
+            else if (move.kind === 'capture') sq.classList.add('hint-capture');
+            else if (move.kind === 'friendly') sq.classList.add('hint-friendly');
+            else if (move.kind === 'invert') sq.classList.add('hint-invert');
+          }
+
+          const p = board[r][c];
+          if (p) {
+            const img = document.createElement('img');
+            img.src = PIECE_IMAGES[p.color][p.type];
+            img.alt = p.color + ' ' + p.type;
+            img.className = `piece-img ${p.inverted ? 'piece-inverted' : ''}`;
+            img.onerror = function() {
+              const span = document.createElement('span');
+              span.className = `piece-glyph ${p.color === 'w' ? 'glyph-w' : 'glyph-b'} ${p.inverted ? 'piece-inverted' : ''}`;
+              span.textContent = GLYPHS[p.color][p.type];
+              this.replaceWith(span);
+            };
+            sq.appendChild(img);
+          }
+
+          sq.addEventListener('click', () => {
+            if (gameOver) return;
+            if (isOnlineGame && turn !== myColor) return;
+
+            const clickedMove = legalMoves.find(m => m.r === r && m.c === c);
+            if (selected && clickedMove) {
+              executeMove(selected.r, selected.c, clickedMove);
+              return;
+            }
+            if (p && p.color === turn) {
+              selected = { r, c };
+              legalMoves = getMovesForPiece(r, c);
+            } else {
+              selected = null;
+              legalMoves = [];
+            }
+            renderBoard();
+          });
+
+          boardEl.appendChild(sq);
+        }
+      }
+    }
+
+    document.getElementById('invertModeBtn').addEventListener('click', () => {
+      invertStrikeMode = !invertStrikeMode;
+      document.getElementById('invertModeState').textContent = invertStrikeMode ? 'AUTO' : 'OFF';
+      if (selected) {
+        legalMoves = getMovesForPiece(selected.r, selected.c);
+        renderBoard();
+      }
+    });
+    document.getElementById('resetBtn').addEventListener('click', initBoard);
+    document.getElementById('msgCloseBtn').addEventListener('click', () => {
+      document.getElementById('messageModal').classList.add('hidden');
+      initBoard();
+    });
+    document.getElementById('flipBtn').addEventListener('click', () => {
+      flipped = !flipped;
+      renderBoard();
+    });
+
+    // Boot
+    renderAvatarPicker();
+    initBoard();
+  </script>
+</body>
+</html>
